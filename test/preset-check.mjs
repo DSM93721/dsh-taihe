@@ -80,7 +80,7 @@ if (!anchor) {
     const byId = Object.fromEntries(flat.map((row) => [row.id, row]));
     const requiredIds = [
       'persona', 'progress-updates', 'agent-instructions', 'time-context', 'tool-bash', 'tool-pwsh',
-      'tool-fs', 'tool-fs-search', 'tool-jobs', 'command-goal',
+      'tool-fs', 'tool-fs-search', 'tool-session-query', 'tool-jobs', 'command-goal',
       'planning', 'plan-mode', 'tool-taihe-flow', 'compaction', 'compaction-basic', 'command-compact', 'tool-result-pruner',
       'tool-subagent-control', 'tool-subagent', 'tool-subagent-fork', 'tool-ask-user', 'tool-todo',
       'tool-web', 'tool-cordis', 'skill-filesystem', 'tool-skill', 'present', 'tool-plugin-manager', 'tool-plugin-market',
@@ -98,6 +98,10 @@ if (!anchor) {
     check('flow-replaces-model-tools', !byId['tool-goal'] && !byId['tool-schedule'] && Boolean(byId['command-goal']), `tool-goal=${Boolean(byId['tool-goal'])}, tool-schedule=${Boolean(byId['tool-schedule'])}, command-goal=${Boolean(byId['command-goal'])}`);
     check('flow-user-supremacy-persona', /用户始终高于\s*lead/.test(byId.persona?.config?.prefix || '') && /subagent 没有这项权力/.test(byId.persona?.config?.prefix || ''), 'lead authority and user supremacy present');
     check('compaction-config', byId['compaction']?.isolate?.compaction === true && byId['compaction']?.isolate?.toolResultPruner === true && byId['tool-result-pruner']?.config?.thresholdChars === 8192 && byId['tool-result-pruner']?.config?.headChars === 4096 && byId['tool-result-pruner']?.config?.tailChars === 1024, JSON.stringify(byId['tool-result-pruner']?.config));
+    const compactionPolicy = byId['compaction-basic']?.config || {};
+    check('compaction-policy-config', compactionPolicy.auto === true && compactionPolicy.thresholdRatio === 0.35 && compactionPolicy.headroomTokens === 32768 && compactionPolicy.retainTail === true && compactionPolicy.retainTokens === 32768, JSON.stringify(compactionPolicy));
+    check('session-query-row', byId['tool-session-query']?.name === '@deepseek-ai/dsh-tool-session-query', byId['tool-session-query']?.name || 'missing');
+    check('persona-context-recall', /session_event_read/.test(byId.persona?.config?.prefix || '') && /不凭摘要补写细节/.test(byId.persona?.config?.prefix || ''), 'context/retrieval guidance present');
     check('subagent-config', byId['tool-subagent']?.config?.provider === 'spawn' && byId['tool-subagent']?.config?.toolName === 'subagent' && byId['tool-subagent-fork']?.config?.provider === 'fork' && byId['tool-subagent-fork']?.config?.toolName === 'subagent_fork', `${byId['tool-subagent']?.config?.provider}/${byId['tool-subagent-fork']?.config?.provider}`);
     check('web-config', byId['tool-web']?.config?.fetch === true, JSON.stringify(byId['tool-web']?.config));
     check('skill-config', byId['skill-filesystem'] && byId['tool-skill'] && Array.isArray(byId['tool-skill']?.config?.excludedSkills) && !byId['tool-skill'].config.excludedSkills.includes('dsh-doc'), JSON.stringify(byId['tool-skill']?.config?.excludedSkills));

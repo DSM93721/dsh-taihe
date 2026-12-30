@@ -107,9 +107,9 @@ async function call(harness, tool, args, exec) {
   return result;
 }
 
-test('registration exposes two tools, one always-on section, compact schemas and safe concurrency flags', () => {
+test('registration exposes three tools, one always-on section, compact schemas and safe concurrency flags', () => {
   const harness = makeHarness();
-  assert.deepEqual(harness.registered.map((definition) => definition.name).sort(), ['taihe', 'taihe_check']);
+  assert.deepEqual(harness.registered.map((definition) => definition.name).sort(), ['taihe', 'taihe_check', 'taihe_gist']);
   assert.equal(harness.sections.length, 1);
   assert.equal(harness.sections[0].name, 'taihe:default-system');
   assert.equal(harness.sections[0].order, 73);
@@ -136,6 +136,7 @@ test('registration exposes two tools, one always-on section, compact schemas and
   assert.equal(taihe.isConcurrencySafe({ op: 'frame' }), false);
   assert.equal(taihe.isConcurrencySafe({ op: 'path.observe' }), false);
   assert.equal(harness.tool('taihe_check').isConcurrencySafe({}), true);
+  assert.equal(harness.tool('taihe_gist').isConcurrencySafe({ text: 'x', question: 'x' }), true);
   const schemaChars = JSON.stringify(taihe.parameters).length + taihe.description.length;
   assert.ok(schemaChars < 2500, `outer taihe schema+description should stay compact, got ${schemaChars}`);
   harness.dispose();

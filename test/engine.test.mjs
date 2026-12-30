@@ -543,7 +543,7 @@ test('state normalization and views: strict session/version, selected case/path,
 
   const map = mapView();
   assert.equal(map.ops.length, 16);
-  assert.equal(map.tools.length, 2);
+  assert.equal(map.tools.length, 3);
   assert.ok(map.legacyMapping.some((entry) => entry.bundle === 'dsh-bahai'));
   assert.match(renderMap(map), /审计真值表/);
   assert.match(renderMap(map), /不移植/);

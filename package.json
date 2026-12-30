@@ -1,9 +1,9 @@
 {
   "name": "@dsm93721/dsh-taihe",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "type": "module",
   "license": "MIT",
-  "description": "DeepSeek Harness (DSH) bundle that unifies nine inquiry and practice disciplines into Taihe: one always-on eight-principle working discipline, a Taihe agent preset with user-supremacy lead flow governance, and two self-contained tools (taihe for cases, evidence, deliberation, reflection, action and per-subject practice/handoff; taihe_check for deterministic arithmetic, logic, citation, code, gate, risk, inference and change checks). Zero third-party runtime dependencies and zero dependency on other custom plugins; all records are caller-reported.",
+  "description": "DeepSeek Harness (DSH) bundle that unifies nine inquiry and practice disciplines into Taihe: one always-on eight-principle working discipline, a Taihe agent preset with user-supremacy lead flow governance, and three self-contained tools (taihe for cases, evidence, deliberation, reflection, action and per-subject practice/handoff; taihe_check for deterministic arithmetic, logic, citation, code, gate, risk, inference and change checks; taihe_gist for deterministic budgeted extractive gist selection). Zero third-party runtime dependencies and zero dependency on other custom plugins; all records are caller-reported.",
   "keywords": [
     "dsh",
     "dsh-plugin",
@@ -25,6 +25,8 @@
     "deterministic-checks",
     "workflow-governance",
     "eight-principles",
+    "prompt-compression",
+    "extractive-summarization",
     "chinese-philosophy",
     "mit-license"
   ],
@@ -35,13 +37,14 @@
     "./store": "./lib/store.js",
     "./verify": "./lib/verify/index.mjs",
     "./flow": "./lib/flow.js",
+    "./gist": "./lib/gist.js",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
     "./package.json": "./package.json"
   },
   "scripts": {
-    "test": "node --test test/engine.test.mjs test/verify.test.mjs test/tools.test.mjs test/flow.test.mjs && node test/registration-smoke.mjs && node test/preset-check.mjs"
+    "test": "node --test test/engine.test.mjs test/verify.test.mjs test/tools.test.mjs test/gist.test.mjs test/flow.test.mjs && node test/registration-smoke.mjs && node test/preset-check.mjs"
   },
   "files": [
     "cordis.patch.yml",

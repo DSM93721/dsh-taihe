@@ -8,11 +8,11 @@
 
 1. 一段由 Host 工具插件注入、始终生效的八纲工作纪律；
 2. 一个名为 **太和** 的 Agent 预设，组合 DSH 自带的文件、终端、Web、子代理、计划、技能和插件管理能力，并挂载自有流程治理插件；
-3. 两个核心模型工具：有状态的统一台账 `taihe`，以及无状态的确定性核验 `taihe_check`；预设内另有 lead 流程治理工具。
+3. 三个核心模型工具：有状态的统一台账 `taihe`、无状态的确定性核验 `taihe_check`，以及无模型的有据取意压缩 `taihe_gist`；预设内另有 lead 流程治理工具。
 
 它不是新模型，不是自动控制平台，也不是独立于 DSH 权限系统的自治代理。它把“定题、证据、反例、分歧、行动、复核、审计和交接”做成可写入、可回看、带闸门的工程流程，再调用确定性内核核对数学、逻辑等形式问题。
 
-当前包元数据：`@dsm93721/dsh-taihe` 0.2.0，`engines.dsh` 为 `^0.4.0-rc.2`，无第三方运行时依赖，也不依赖任何旧自研 bundle。
+当前包元数据：`@dsm93721/dsh-taihe` 0.4.0，`engines.dsh` 为 `^0.4.0-rc.2`，无第三方运行时依赖，也不依赖任何旧自研 bundle。
 
 ## 2. 安装后实际包含什么
 
@@ -22,8 +22,10 @@
 | Agent 预设 | `taihe`（显示名“太和”），组合 DSH 内置工具与流程插件 | `preset-taihe` 声明 |
 | 统一台账 | `taihe` 一个入口，16 个操作，按会话保存 JSON 台账 | 本插件自研 |
 | 确定性核验 | `taihe_check` 一个入口，15 个本地核验操作，支持单调用与批量 | 本插件自研，内嵌 MIT 内核 |
-| 预设内置能力 | 文件读写与搜索、PowerShell/Bash、Web 搜索与抓取、后台任务、计划模式、待办、子代理/派生代理、技能、交付、Cordis 自省、插件管理 | DSH 安装自带，不是旧自研插件 |
+| 有据取意压缩 | `taihe_gist` 一个入口，按问题与字符预算抽取原句，显式报告预算内未保的高优先单元 | 本插件自研，确定性、无模型、不写盘 |
+| 预设内置能力 | 文件读写与搜索、历史会话检索、PowerShell/Bash、Web 搜索与抓取、后台任务、计划模式、待办、子代理/派生代理、技能、交付、Cordis 自省、插件管理 | DSH 安装自带，不是旧自研插件 |
 | 流程治理工具 | `plan_status`、`plan_enter`、`get_goal`、`create_goal`、`update_goal`、`schedule_create`、`schedule_list`、`schedule_view`、`schedule_edit`；待办继续用 DSH 自带 `todo_write` | 太和自研 `tool-taihe-flow`；替换模型面向的内置 goal/schedule 工具 |
+| 长上下文 | DSH 原生自动压缩（`thresholdRatio: 0.35`、保留最近 32k tokens 原文）+ 五个只读会话检索工具（`session_search`、`session_event_search`、`session_trace`、`session_event_trace`、`session_event_read`） | DSH 安装自带；太和只调参与挂载 |
 | 存储 | `.dsh/taihe/sessions/<session-stem>.json`；只写自己的目录，不读取或迁移旧插件台账 | 本插件自研 |
 
 DSH 自带工具是否可用，仍取决于当前 DSH 版本、平台与会话权限。例如 Windows 挂载 PowerShell、禁用 Bash；插件管理与安装需要 Full access 或用户审批。用户原有的 `/plan`、`/goal` 和日程页面保持 DSH 原生入口。
@@ -90,6 +92,12 @@ path.open
 | 变化分析 | `change:lens`、`change:diff` | 二阶变化检查与有限差分形状 |
 
 这些内核不调用模型，不联网。`code:check(run:true)` 或提供 `vectors` 时会在当前 OS 用户下启动子进程，**没有沙箱**，只用于受信代码。`inference:check` 检查形式，不证明前提为真；`team:plan` 是启发式，不自动派活，也不保证团队质量。
+
+### 3.5 有据取意压缩：`taihe_gist`
+
+`taihe_gist({text, question, budget?})` 是 0.4.0 新增的确定性抽取工具。它按当前问题给原文句子打分，优先在字符预算内保留带规则、例外、条件、数量、否定和不确定线索的原句；不生成新内容，也不持久化。预算不足时返回 `complete:false` 与 `droppedCritical`，因此不会把有损结果冒充完整摘要。
+
+它只把“得意忘言”当作功能类比：词面显著性是注意力的粗略代替，不是模型内部注意力权重；实现不验证“忘我”、理解或道家修行。设计、相邻研究与未完成的真实任务对照见 [GIST.md](GIST.md)。
 
 ## 4. 控制论骨架：保留与未保留
 

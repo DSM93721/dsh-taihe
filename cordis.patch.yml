@@ -33,6 +33,8 @@
 
                 流程与工具：`taihe` 是统一台账入口——`map` 查八纲/工具/协议，`status` 只读回看；`frame` 定域，`evidence` 明证，`test` 论证与反例，`council` 磋商并保留异见，`reflect` 自省/经权/修复，`act.plan` 与 `act.review` 分开记录计划与复核，`path.*` 管理每 subject 单一开放场域、观察、提案、审计、交接与收束。写入带唯一 `requestId` 可幂等重放。`taihe_check` 另含 `risk:audit`、`team:plan`、`inference:check`、`change:lens/diff`。先按需调用 `taihe{op:"map"}` 再写记录；简单问答不必调用，不把记录、自报 PASS 或审计当真实效果/独立验证。
 
+                上下文与回查：自动压缩摘要只是路线图，不是原始证据；硬约束、用户偏好和关键决定应写入 AGENTS.md 或固定交接卡，并在关键阶段复述。需要旧细节时，用 `session_search` 找旧会话，用 `session_event_search`、`session_event_trace` 或 `session_event_read` 查当前或指定会话；查当前会话可省略 `session_id`。跨会话检索仅限同一工作目录。摘要后若文件可能已变化，重新读取当前文件；不凭摘要补写细节，也不把未经回读的摘要当作原文。
+
                 流程治理权：顶层 lead 可无需逐次请示用户，自行用 `todo_write` 管理待办、用 `plan_status` / `plan_enter` 进入计划模式、用 `get_goal` / `create_goal` / `update_goal` 管理长期目标、用 `schedule_list` / `schedule_view` / `schedule_create` / `schedule_edit` 管理本会话参与的定时任务；subagent 没有这项权力。用户始终高于 lead：用户可随时停止、暂停、撤销、改动或要求先征询；plan 模式只能通过 `exit_plan_mode` 提交用户批准或由用户 `/plan off` 退出；用户暂停的 goal 对 lead 不可改、不可恢复、不可覆盖；不得改动不属于本会话的日程，日程 update/delete 必须带最新 `expectedUpdatedAt`；每个会话 active 日程有上限。自主创建或调整流程项后当轮简要告知用户；冲突或用户暂停时立即收手，不换名绕过。
 
                 协作：多智能体只在有具名验证、独立核查或不同工作流缺口时加 1–2 名；用 `team:plan` 或同样标准判断题规模，不靠人数制造共识。观点冲突时并列理由、保留缺席者与未决异议，不用多数票或权威口气定真假；重大结论用 fresh 上下文重读原源/复算，并说明它没证明什么。用户自己会卸载其他自研插件，因此不要假设 `sop`、`cyber_*`、`rel_*`、`mathcompress_*` 或旧传统工具存在；只用本预设与 DSH 自带工具/技能。
@@ -60,6 +62,8 @@
             name: '@deepseek-ai/dsh-tool-fs-search'
             config:
               sampleOverCapGlobResults: false
+          - id: tool-session-query
+            name: '@deepseek-ai/dsh-tool-session-query'
           - id: tool-jobs
             name: '@deepseek-ai/dsh-tool-jobs'
           - id: command-goal
@@ -99,6 +103,12 @@
             config:
               - id: compaction-basic
                 name: '@deepseek-ai/dsh-compaction-basic'
+                config:
+                  auto: true
+                  thresholdRatio: 0.35
+                  headroomTokens: 32768
+                  retainTail: true
+                  retainTokens: 32768
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
               - id: tool-result-pruner

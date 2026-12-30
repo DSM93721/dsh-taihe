@@ -6,27 +6,28 @@
 
 1. **零旧包依赖**：`lib/` 只 import `node:*` 内置模块或包内相对路径。`dsh-superop`、`dsh-mathcompress`、九个旧默认系统 bundle 全部不存在时，插件仍可加载并运行。`test/preset-check.mjs` 对源码 import 与预设包解析做机器审计。
 2. **一个默认纪律**：只注入一段 `taihe:default-system`，保留八纲与边界，不复制旧九套文本。
-3. **两个工具面**：`taihe`（有状态、单 op 分派）与 `taihe_check`（无状态、可批量）。工具 schema 不随 op 数量线性膨胀；op 字段通过 `taihe{op:"map"}` 发现，并在服务端逐字段校验。
+3. **三个工具面**：`taihe`（有状态、单 op 分派）、`taihe_check`（无状态、可批量）与 `taihe_gist`（无状态、无模型、只读抽取压缩）。台账工具 schema 不随 op 数量线性膨胀；op 字段通过 `taihe{op:"map"}` 发现，并在服务端逐字段校验。
 4. **自报不冒充验证**：所有“独立/PASS/完成/已立”都是按输入字段与声明计算的形式标签，输出中保留“自报、未验证”的限定。
 5. **拒绝比截断安全**：损坏、超限、分叉、路径越界、凭据形态输入一律拒绝，不截断记录、不静默修复、不覆盖原文件。
 6. **不移动目标**：复核必须覆盖行动前固定的判据，行动前的计划对象不被修改；收束 `delivered` 必须覆盖开放场域的全部成功判据。
 
-非目标：`taihe` / `taihe_check` 内核不实现搜索/抓取/经文校勘/圣训鉴评/法特瓦/牧养/诊断；太和预设另外挂载的 DSH 自带 Web 工具可单独使用，但不属于本插件内核；不测量灵性、信仰、德性或修行成就；不提供全局分数、修位或等级；不自动卸载或迁移旧插件。
+非目标：`taihe` / `taihe_check` / `taihe_gist` 内核不实现搜索/抓取/经文校勘/圣训鉴评/法特瓦/牧养/诊断；`taihe_gist` 也不做生成式摘要或修行验证。太和预设另外挂载的 DSH 自带 Web 工具可单独使用，但不属于本插件内核；不测量灵性、信仰、德性或修行成就；不提供全局分数、修位或等级；不自动卸载或迁移旧插件。
 
 ## 2. 文件结构
 
 | 文件 | 责任 |
 |---|---|
-| `lib/index.js` | Host 插件注册：默认纪律 section、两个工具、顶层 schema、参数校验前置、只读路由、`taihe_check` 单/批处理、`inject` 与清理。 |
+| `lib/index.js` | Host 插件注册：默认纪律 section、三个工具、顶层 schema、参数校验前置、只读路由、`taihe_check` 单/批处理、`inject` 与清理。 |
 | `lib/core.js` | 规范化 JSON、payload hash、受限 JSON-Schema 校验、凭据形态扫描、审计协议与目录、审批解析、artifact 规范化、转介边界。 |
 | `lib/schemas.js` | 16 个 `taihe` op 的参数 schema 与校验入口。 |
 | `lib/flow.js` | 太和预设内的流程治理插件：lead 自主管理待办（沿用 DSH `todo_write`）、计划进入、长期目标与本会话定时任务，执行用户暂停、审批、归属、并发与上限护栏。 |
 | `lib/inference.js` | 比量五支形式诊断；`lib/engine.js` 与 `lib/verify/index.mjs` 共用。 |
+| `lib/gist.js` | 有据取意压缩纯函数：分句、问题词面加权、规则线索、预算选择、完整性/丢失项与原文哈希。 |
 | `lib/engine.js` | 纯函数状态机：案卷/证据/论证/磋商/省察/行动/路径写入；只读视图、渲染、静态地图；op 幂等包装。 |
 | `lib/store.js` | 会话台账存储：路径安全、原子写、PID+token 锁、进程队列、只读解析、回退与冲突拒绝、8 MiB 上限。 |
 | `lib/verify/index.mjs` | 15 个确定性 op 的分派；`lib/verify/vendor/*` 为 MIT 许可的内核副本。 |
 | `cordis.patch.yml` | 部署 `default: taihe` 的注册表覆盖；插入 `tool-taihe` 与 `preset-taihe`。 |
-| `test/` | 45 个 node:test 用例、注册 smoke、预设/零依赖体检、跨进程写 worker。 |
+| `test/` | 51 个 node:test 用例（含 6 个 gist 用例）、注册 smoke、预设/零依赖体检、跨进程写 worker。 |
 
 ## 3. 数据模型
 
@@ -153,7 +154,7 @@ else (other|fresh + reviewer != author)    -> PASS (自报，未验证)
 1. 对 `agent-preset-registry` 的行覆盖：`default: taihe`（只在调用方未指定预设且用户没有保存的 `selectedDefault` 时生效）。
 2. `insert`：Host 级 `tool-taihe`（`./lib/index.js`）与声明式预设 `preset-taihe`（`@deepseek-ai/dsh-agent-preset`，id `taihe`）。
 
-`taihe` 预设共 29 行：除自有 `@dsm93721/dsh-taihe/flow` 流程治理行外，其余均来自 DSH 安装内的 `@deepseek-ai/dsh-*` 包。`tool-fs-search.sampleOverCapGlobResults=false`、`tool-todo.allowParallelInProgress=true`、`plan-mode.section`、compaction 组、子代理 provider、`skill-filesystem` 的 `profileContext.installAnchor` 兜底路径均按 DSH 0.4.0-rc.2 的必填契约配置；`test/preset-check.mjs` 用真实 `js-yaml` 与 loader 风格 `!!js` 求值做体检，并确认内置 `tool-goal` / `tool-schedule` 已被自有流程行替换，而用户 `command-goal` 仍在。
+`taihe` 预设共 30 行：除自有 `@dsm93721/dsh-taihe/flow` 流程治理行外，其余均来自 DSH 安装内的 `@deepseek-ai/dsh-*` 包。`tool-fs-search.sampleOverCapGlobResults=false`、`tool-todo.allowParallelInProgress=true`、`plan-mode.section`、compaction 组、子代理 provider、`skill-filesystem` 的 `profileContext.installAnchor` 兜底路径均按 DSH 0.4.0-rc.2 的必填契约配置；`tool-session-query` 暴露五个只读会话检索工具，`compaction-basic` 显式配置 `thresholdRatio: 0.35`、`headroomTokens: 32768`、`retainTail: true`、`retainTokens: 32768`；`test/preset-check.mjs` 用真实 `js-yaml` 与 loader 风格 `!!js` 求值做体检，并确认内置 `tool-goal` / `tool-schedule` 已被自有流程行替换，而用户 `command-goal` 仍在。
 
 加载行为与边界：
 
