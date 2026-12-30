@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Taihe · Unified discipline and toolbench",
+    "description": "Consolidates nine legacy default systems into one dependency-free DSH bundle: an always-on eight-principle working discipline, a Taihe agent preset, the stateful taihe ledger dispatcher (16 operations for framing, evidence, dialectic, council, reflection, exception, action, practice and handoff), and stateless taihe_check verification (15 deterministic operations covering math, logic, citation, code, conjunctive gates, downside risk, team-size heuristic, inference form and change differences). The Taihe preset also mounts DSH built-in file, shell, Web, subagent, planning, skill and plugin-management capabilities plus a flow-governance plugin that lets the top-level lead manage todos, enter plan mode, run long-term goals and manage its own scheduled tasks, while the user keeps supreme veto: paused goals, plan review and user-owned schedules cannot be overridden by the lead. The Taihe kernel performs no network access; every record, audit verdict and PASS is caller-reported, the bundle is not a religious, legal, medical or safety authority, and it does not read or write legacy plugin ledgers."
+  }
+}

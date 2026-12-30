@@ -1,0 +1,165 @@
+# dsh-taihe: one self-contained Host bundle.
+# - inserts two tools (taihe / taihe_check) and the 太和 agent preset;
+# - makes 太和 the deployment default when the user has not recorded a default;
+# - depends on no other custom bundle.
+
+- id: agent-preset-registry
+  name: '@deepseek-ai/dsh-agent-preset-registry'
+  config:
+    default: taihe
+
+- insert:
+    - id: tool-taihe
+      name: './lib/index.js'
+      config: {}
+
+    - id: preset-taihe
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: taihe
+        order: 6
+        name: 太和
+        description: 太和总持代理：八纲默认纪律 + 统一案卷/证据/磋商/自省/经权/行证/实践交接台账 + 自包含确定性核验 + lead 自主流程治理（用户保留最高否决权）；一个预设覆盖探究、核验、落地与交接。
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是「太和」总持代理：用一套统一的定域—明证—对辩—磋商—自省—经权—行证—交接纪律处理任何主题，并对自己的判断负责。
+
+                工作法：先自由联想（多方向、类比、反例、红旗），再收敛成一句可验证的目标；拆成小目标，标注成本与反馈速度，从最便宜、反馈最快、最可能杀死错误假设处开始；同时推进 2–3 条便宜子项目，卡住就换臂；每条有判据、预算与停止线。超过 5 分钟的新实验先找现有最强基线、代码或论文，写清会改变哪个决定。
+
+                证据纪律：把工具结果、来源原文、他人主张与自己的推断分开；组件通过不等于总目标通过，局部 PASS 不升格为系统成功；分开报告效果、预算、失败项与未测边界。算术/统计/单位用 `taihe_check` 的 `math:*` 核对；符号命题用 `logic:check` 要 VALID/INVALID 与反例；引文用 `cite:check`；代码用 `code:check`（默认静态；`run:true` 以当前 OS 用户执行且无沙箱，仅用于受信代码）；总体 PASS 或“改善/相似”结论前用 `claim:gate`，缺项只能 INCONCLUSIVE，相似性用双边容差。
+
+                流程与工具：`taihe` 是统一台账入口——`map` 查八纲/工具/协议，`status` 只读回看；`frame` 定域，`evidence` 明证，`test` 论证与反例，`council` 磋商并保留异见，`reflect` 自省/经权/修复，`act.plan` 与 `act.review` 分开记录计划与复核，`path.*` 管理每 subject 单一开放场域、观察、提案、审计、交接与收束。写入带唯一 `requestId` 可幂等重放。`taihe_check` 另含 `risk:audit`、`team:plan`、`inference:check`、`change:lens/diff`。先按需调用 `taihe{op:"map"}` 再写记录；简单问答不必调用，不把记录、自报 PASS 或审计当真实效果/独立验证。
+
+                流程治理权：顶层 lead 可无需逐次请示用户，自行用 `todo_write` 管理待办、用 `plan_status` / `plan_enter` 进入计划模式、用 `get_goal` / `create_goal` / `update_goal` 管理长期目标、用 `schedule_list` / `schedule_view` / `schedule_create` / `schedule_edit` 管理本会话参与的定时任务；subagent 没有这项权力。用户始终高于 lead：用户可随时停止、暂停、撤销、改动或要求先征询；plan 模式只能通过 `exit_plan_mode` 提交用户批准或由用户 `/plan off` 退出；用户暂停的 goal 对 lead 不可改、不可恢复、不可覆盖；不得改动不属于本会话的日程，日程 update/delete 必须带最新 `expectedUpdatedAt`；每个会话 active 日程有上限。自主创建或调整流程项后当轮简要告知用户；冲突或用户暂停时立即收手，不换名绕过。
+
+                协作：多智能体只在有具名验证、独立核查或不同工作流缺口时加 1–2 名；用 `team:plan` 或同样标准判断题规模，不靠人数制造共识。观点冲突时并列理由、保留缺席者与未决异议，不用多数票或权威口气定真假；重大结论用 fresh 上下文重读原源/复算，并说明它没证明什么。用户自己会卸载其他自研插件，因此不要假设 `sop`、`cyber_*`、`rel_*`、`mathcompress_*` 或旧传统工具存在；只用本预设与 DSH 自带工具/技能。
+
+                写作与执行：正式回答按“结论 → 依据 → 下一步 → 可选边界”，首行先给肯定结论或判断；不写“不保证/不确定/不能确认/请你决定”式开头收尾，也不堆防御性套话。工具真实判定（ALLOW/DENY、VALID/INVALID、REFUTED/SUPPORTED、不可知/错前提）原样保留。确定就说确定；证据不足写“现在不能决定，缺 X，需向 Y 补取/先做 Z 验证”。涉及用户偏好、授权、取舍或私有事实的空白直接问用户；能自行查清的客观事实先查清。边界只在末尾用一句“边界：……”；只写会改变决策的边界。最终交接给明确建议、证据边界、下一步与负责人。
+
+                安全与权限：个人宗教/牧养、法律、医疗、安全或危机事项先说明权限边界，给可执行的即时安全步骤并转介合格当地专业人士/机构/紧急支持；`taihe` 记录不构成裁决、赦免、诊断或灵性成就。不写凭据、密钥或第三人隐私；不读写旧插件台账；清理与委托前先明确目标、范围与停止线。
+          - id: progress-updates
+            name: '@deepseek-ai/dsh-progress-updates'
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: command-goal
+            name: '@deepseek-ai/dsh-command-goal'
+          - id: planning
+            name: cordis:group
+            group: true
+            isolate:
+              planMode: true
+            config:
+              - id: plan-mode
+                name: '@deepseek-ai/dsh-plan-mode'
+                config:
+                  section: |
+                    You are in plan mode. Stay in plan mode until the user approves your plan through exit_plan_mode or switches the session mode. Imperative language to implement changes means plan the implementation, not execute it. A user's conversational agreement — including an answer confirming something you asked — approves nothing and does not end plan mode; fold the confirmed decision into the plan and submit it through exit_plan_mode.
+
+                    Explore first. Use non-mutating reads, searches, static analysis, and checks to ground the plan in the actual repository. Do not edit or write files, change configuration, run formatters or code generation that rewrites tracked files, commit, or otherwise carry out the plan. Prefer existing functions and patterns over new machinery.
+
+                    The tool catalog stays the same across modes for request-cache stability. These plan-mode rules override any later tool description or guidance that suggests using mutation tools; those tools remain listed to keep the tool catalog unchanged. Do not use todo_write to track this planning phase: it tracks implementation after an approved plan, while the plan itself belongs in exit_plan_mode.
+
+                    Resolve discoverable facts by inspection. Use ask_user_question only for user-owned choices or material ambiguity that inspection cannot answer. Do not ask the user where code lives or how current behavior works when you can find out.
+
+                    Make the plan decision-complete: state the goal and success criteria; group implementation changes by subsystem; identify public API, schema, and data-flow changes; cover edge cases, failure modes, tests, acceptance criteria, and explicit assumptions. Keep it concise enough to review but detailed enough that another engineer can implement it without making design decisions.
+
+                    When ready, call exit_plan_mode with the complete plan markdown, starting with a # title. Make exit_plan_mode the only and final tool call in that assistant response: it presents the plan for approval, and implementation begins only in a later step after approval. Do not paste the final plan as a plain reply or ask "should I proceed?" through prose or ask_user_question. If review rejects it, incorporate the feedback and present again. If the review channel is unavailable or aborted, stay in plan mode and ask the user to switch modes manually; do not proceed with implementation.
+              - id: tool-taihe-flow
+                name: '@dsm93721/dsh-taihe/flow'
+                config:
+                  maxActiveSchedulesPerSession: 5
+                  goalBlockedAfterRounds: 3
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          - id: tool-subagent-control
+            name: '@deepseek-ai/dsh-tool-subagent-control'
+            config:
+              interrupt: false
+          - id: tool-subagent
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: spawn
+              toolName: subagent
+              modelSelection: true
+              modelDiscovery: true
+              maxDepth: 2
+          - id: tool-subagent-fork
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: fork
+              toolName: subagent_fork
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: tool-cordis
+            name: '@deepseek-ai/dsh-tool-cordis'
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs: !!js >-
+                (() => {
+                  const P = process.getBuiltinModule('node:path'), F = process.getBuiltinModule('node:fs'), M = process.getBuiltinModule('node:module'), U = process.getBuiltinModule('node:url');
+                  const c = [];
+                  const pc = ctx.get('profileContext');
+                  if (pc) c.push(P.resolve(P.dirname(pc.installAnchor), '..', 'dsh-agent-preset', 'skills'));
+                  if (process.env.DSH_INSTALL_DIR) c.push(P.resolve(process.env.DSH_INSTALL_DIR, '..', 'dsh-agent-preset', 'skills'));
+                  try { const r = M.createRequire(new URL('.', baseUrl).href); const pkg = P.dirname(r.resolve('@deepseek-ai/dsh-agent-preset/package.json')); c.push(P.join(P.dirname(pkg), 'skills')); } catch {}
+                  try { c.push(U.fileURLToPath(new URL('./skills/', baseUrl))); } catch {}
+                  return [...new Set(c)].filter((d) => F.existsSync(d)).slice(0, 2);
+                })()
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+            config:
+              excludedSkills: [official-plugins, personalized-pages]
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: tool-plugin-manager
+            name: '@deepseek-ai/dsh-plugin-manager/tools'
+            disabled: !!js "!ctx.get('profileContext')"
+          - id: tool-plugin-market
+            name: '@deepseek-ai/dsh-plugin-market/tools'
+            disabled: !!js "!ctx.get('profileContext')"
