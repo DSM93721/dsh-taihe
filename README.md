@@ -4,6 +4,8 @@
 
 面向使用者的能力、扩展方式与控制论边界补充说明见 [docs/CAPABILITIES.zh.md](docs/CAPABILITIES.zh.md)。
 
+面向不安装 DSH 的复刻实现见 [docs/REPLICATION.md](docs/REPLICATION.md)（代码指南；本仓库不附带独立运行时）。
+
 公开仓库：<https://github.com/DSM93721/dsh-taihe>（MIT，当前版本 0.2.0）。
 
 ## 它解决什么问题
@@ -74,6 +76,12 @@
 
 `create_goal` 与 `schedule_create` 不再要求逐次用户指令；`plan_enter` 是新增的自主进入工具。所有工具执行时拒绝 subagent；模型面向的内置 `tool-goal` 与 `tool-schedule` 已从太和预设移除，避免出现一套提示允许、另一套运行时强制拒绝的矛盾。用户仍保有原有 `/plan`、`/goal`、日程页面、中断与审批入口。详细规则见 [docs/CAPABILITIES.zh.md](docs/CAPABILITIES.zh.md) 与 [docs/DESIGN.md](docs/DESIGN.md)。
 
+## 脱离 DSH：复刻代码指南
+
+[docs/REPLICATION.md](docs/REPLICATION.md) 说明不安装 DSH 时如何复刻太和核心能力：哪些纯内核可以直接复用或逐函数移植、两个入口的最小 JSON 协议、数据模型与不变量、16 个 `taihe` 操作的闸门、显式文件台账与锁/原子写要求、15 个确定性检查、按 P0/P1/P2 的移植顺序，以及系统提示注入、Agent 预设、流程治理、会话存储和 UI 等 DSH 专属层的边界。
+
+本次更新只新增文档并补充入口链接，未修改运行时代码、存储代码或测试，也不新增独立可运行副本。“复刻”指按指南在目标宿主实现适配层，不代表本仓库已经交付或验证了一个非 DSH 运行时。
+
 ## 旧插件能力去向
 
 | 旧 bundle | 太和中的承接 |
@@ -121,6 +129,7 @@
 
 ## 验证状态与本轮结果
 
+- 文档更新（2026-12-30）：新增 [docs/REPLICATION.md](docs/REPLICATION.md) 与 README 入口；运行时代码与测试未改，下方 45/45 测试、注册 smoke 与预设体检仍为本轮实测基线。本轮没有在非 DSH 宿主上执行新实现。
 - 单元/集成测试：`npm test --prefix dsh-taihe` → **45/45 通过**（18 引擎 + 11 确定性核验 + 11 工具/存储 + 5 流程治理；含跨进程写锁、主备分叉、损坏/符号链接、幂等、秘密扫描、审计/交接/交付反例，以及 lead 自主管理、用户暂停否决、subagent 拒绝、日程归属与并发冲突）。
 - 注册 smoke：2 个工具、1 个默认段、map/check/无会话行为通过。
 - 预设装载体检：用 DSH 的 Electron Node 运行 `test/preset-check.mjs` → **30/30 通过、0 跳过**（YAML 解析、29 个预设行、流程治理替换行、必填 config、`!!js` 求值、包解析、零旧包 import）。
@@ -128,7 +137,7 @@
 - 0.2.0 原位更新验证（2026-12-30）：对已安装工作区 bundle 调用 `install_bundle` 返回 `application:"failed"`、`error.code:"already-installed"`，并指示用 `set_plugin(enabled:true)` 重载；按此对 `include:tool-taihe` 与 `include:preset-taihe` 执行后均返回 `application:"applied"`、`warnings:[]`。profile 链接包元数据为 0.2.0，含 `./flow` 导出与 `lib/flow.js`；`cordis_inspect` / `plugin_manager` 显示两个入口均为 active、预设 schema 正常、预设体检 30/30 通过。
 - 未做、需用户在新会话中确认：0.2.0 的新流程治理工具由新 Taihe 会话真实加载与调用（`plan_enter`、`get_goal`、`schedule_*` 的实际服务注入）、UI 详情页/图标目视、卸载全部旧自研 bundle 后再新建会话复验。当前已开始会话继续使用旧预设修订。**本插件不把单测、体检或当前会话的旧工具调用写成新预设实机验收。** 旧自研 bundle 未被本插件停用或卸载。
 
-完整测试与用户验收步骤见 [docs/TESTING.md](docs/TESTING.md)，设计细节见 [docs/DESIGN.md](docs/DESIGN.md)。
+完整测试与用户验收步骤见 [docs/TESTING.md](docs/TESTING.md)，设计细节见 [docs/DESIGN.md](docs/DESIGN.md)，脱离 DSH 的复刻代码指南见 [docs/REPLICATION.md](docs/REPLICATION.md)。
 
 ## 许可与归属
 
